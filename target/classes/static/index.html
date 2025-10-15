@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Clínica Veterinaria Vida Animal</title>
+    <style>
+        body { font-family: Arial; background-color: #f5f5f5; margin: 20px; }
+        header, footer { text-align: center; margin-bottom: 20px; }
+        h1 { color: #333; }
+        main { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }
+        .animal-card { background: #fff; padding: 15px; border-radius: 10px; width: 200px; box-shadow: 0 0 10px #ccc; }
+        form { background: #fff; padding: 20px; border-radius: 10px; max-width: 400px; margin: 0 auto 20px; box-shadow: 0 0 10px #ccc; }
+        label { display: block; margin-top: 10px; }
+        input[type=text], input[type=number] { width: 100%; padding: 8px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; }
+        button { margin-top: 15px; padding: 10px 15px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Clínica Vida Animal</h1>
+    <p>Cadastre um novo animal</p>
+</header>
+
+<form id="animalForm">
+    <label>Nome: <input type="text" id="nome" required></label>
+    <label>Espécie: <input type="text" id="especie" required></label>
+    <label>Raça: <input type="text" id="raca" required></label>
+    <label>Idade: <input type="number" id="idade" min="0" required></label>
+    <label>Dono: <input type="text" id="dono" required></label>
+    <button type="submit">Cadastrar Animal</button>
+</form>
+
+<main id="animaisContainer"></main>
+
+<footer>
+    <p>Clínica Vida Animal</p>
+</footer>
+
+<script>
+    const animalForm = document.getElementById('animalForm');
+    const animaisContainer = document.getElementById('animaisContainer');
+
+    // Buscar todos os animais ao carregar
+    async function carregarAnimais() {
+        try {
+            const response = await fetch("http://localhost:8080/animais");
+            const data = await response.json();
+            renderAnimais(data);
+        } catch (error) {
+            console.error("Erro ao carregar animais:", error);
+        }
+    }
+
+    // Renderizar animais na tela
+    function renderAnimais(animais) {
+        animaisContainer.innerHTML = '';
+        animais.forEach(a => {
+            const card = document.createElement('div');
+            card.className = 'animal-card';
+            card.innerHTML = `
+                <h2>${a.nome}</h2>
+                <p><strong>ID:</strong> ${a.id}</p>
+                <p><strong>Espécie:</strong> ${a.especie}</p>
+                <p><strong>Raça:</strong> ${a.raca}</p>
+                <p><strong>Idade:</strong> ${a.idade}</p>
+                <p><strong>Dono:</strong> ${a.nomeDono}</p>
+            `;
+            animaisContainer.appendChild(card);
+        });
+    }
+
+    // Cadastrar novo animal
+    animalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const novoAnimal = {
+            nome: document.getElementById('nome').value,
+            especie: document.getElementById('especie').value,
+            raca: document.getElementById('raca').value,
+            idade: parseInt(document.getElementById('idade').value),
+            nomeDono: document.getElementById('dono').value // <- corrigido
+        };
+
+        try {
+            const response = await fetch("http://localhost:8080/animais", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(novoAnimal)
+            });
+
+            if (!response.ok) throw new Error("Erro ao salvar animal");
+
+            // Recarregar lista de animais
+            carregarAnimais();
+            animalForm.reset();
+        } catch (error) {
+            alert("Falha: " + error.message);
+        }
+    });
+
+    carregarAnimais();
+</script>
+
+</body>
+</html>

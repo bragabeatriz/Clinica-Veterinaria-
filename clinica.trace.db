@@ -1,0 +1,3 @@
+2025-09-10 13:41:56.453829-03:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "ANIMAL" not found (this database is empty); SQL statement:
+INSERT INTO ANIMAL (id, nome, especie, raca, idade, nome_dono) VALUES (1, 'Caramelo', 'Cachorro', 'Vira-lata', 4, 'Paula') [42104-224]
